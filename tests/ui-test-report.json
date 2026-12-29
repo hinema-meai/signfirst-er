@@ -1,0 +1,522 @@
+{
+  "total": 103,
+  "passed": 103,
+  "failed": 0,
+  "results": [
+    {
+      "name": "page title has SignFirst ER",
+      "pass": true,
+      "detail": "SignFirst ER - ASL-first emergency check-in with Sign-Speak IRIS 5"
+    },
+    {
+      "name": "html lang is en",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "h1 welcome heading",
+      "pass": true,
+      "detail": "Sign first. Not last."
+    },
+    {
+      "name": "mode badge is simulated demo",
+      "pass": true,
+      "detail": "DEMO MODE: simulated IRIS 5"
+    },
+    {
+      "name": "live region aria-live polite",
+      "pass": true,
+      "detail": "polite"
+    },
+    {
+      "name": "live region role status",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "progressbar role and value",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "progress max 6",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "first Tab lands on skip link",
+      "pass": true,
+      "detail": "skip-link"
+    },
+    {
+      "name": "skip link moves focus to main",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop welcome no horizontal overflow",
+      "pass": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "Use ASL target height >= 48px",
+      "pass": true,
+      "detail": "135px"
+    },
+    {
+      "name": "hero lead text >= 18px",
+      "pass": true,
+      "detail": "21.6px"
+    },
+    {
+      "name": "Q1 title",
+      "pass": true,
+      "detail": "What is your name?"
+    },
+    {
+      "name": "progress value 1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "progress label Question 1 of 5",
+      "pass": true,
+      "detail": "Question 1 of 5"
+    },
+    {
+      "name": "confirm disabled before answer",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "camera shows recording state",
+      "pass": true,
+      "detail": "camera recording"
+    },
+    {
+      "name": "camera status watching",
+      "pass": true,
+      "detail": "Watching your signing..."
+    },
+    {
+      "name": "Q1 input filled Jamie Rivera",
+      "pass": true,
+      "detail": "Jamie Rivera"
+    },
+    {
+      "name": "Q1 raw fingerspelling shown",
+      "pass": true,
+      "detail": "Fingerspelled: J-A-M-I-E R-I-V-E-R-A"
+    },
+    {
+      "name": "Q1 confidence high badge",
+      "pass": true,
+      "detail": "Confidence: high (simulated)"
+    },
+    {
+      "name": "live region announces captured answer",
+      "pass": true,
+      "detail": "Answer captured: Jamie Rivera"
+    },
+    {
+      "name": "confirm enabled after answer",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Q2 title shown",
+      "pass": true,
+      "detail": "What brings you to the ER today?"
+    },
+    {
+      "name": "progress value 2",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "captured answer contains 'chest pain since this mornin'",
+      "pass": true,
+      "detail": "I have had chest pain since this morning and I feel short of breath."
+    },
+    {
+      "name": "answer field is editable",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Q3 has 11 pain buttons",
+      "pass": true,
+      "detail": "11"
+    },
+    {
+      "name": "captured answer contains 'left side of my chest'",
+      "pass": true,
+      "detail": "It hurts on the left side of my chest."
+    },
+    {
+      "name": "Chest chip auto-selected from transcript",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "confirm still disabled without pain score",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "pain 7 aria-pressed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "pain 7 target >= 56px",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "confirm enabled after pain score",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "captured answer contains 'No allergies.'",
+      "pass": true,
+      "detail": "No allergies."
+    },
+    {
+      "name": "teach-back visible after allergy answer",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "teach-back repeats the answer",
+      "pass": true,
+      "detail": "You said: \"No allergies.\" Is this right?"
+    },
+    {
+      "name": "confirm blocked until teach-back",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "sign again clears the answer",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "captured answer contains 'No allergies.'",
+      "pass": true,
+      "detail": "No allergies."
+    },
+    {
+      "name": "teach-back hidden after confirm",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "confirm enabled after teach-back",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "captured answer contains 'metoprolol'",
+      "pass": true,
+      "detail": "I take metoprolol, 25 milligrams, every morning."
+    },
+    {
+      "name": "medicine answer has medium confidence warning",
+      "pass": true,
+      "detail": "Confidence: medium - please check with the patient"
+    },
+    {
+      "name": "medicine teach-back visible",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "progress value 6 on review",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "summary shows 'Jamie Rivera'",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "summary shows 'chest pain since this morning'",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "summary shows 'Chest'",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "summary shows '7 of 10'",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "summary shows 'No allergies'",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "summary shows 'metoprolol'",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "one confidence flag on Medicines",
+      "pass": true,
+      "detail": "1 confidence flag: Medicines"
+    },
+    {
+      "name": "assessment block flagged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "sent heading",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "payload flags length 1",
+      "pass": true,
+      "detail": "[{'id': 'medicines', 'label': 'Medicines', 'confidence': 'medium'}]"
+    },
+    {
+      "name": "payload name and pain",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "payload engine mock",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "payload language ase",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "talk tab selected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "check-in panel hidden",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "phrase chip shows on patient view",
+      "pass": true,
+      "detail": "Where does it hurt?"
+    },
+    {
+      "name": "patient message >= 28px",
+      "pass": true,
+      "detail": "45px"
+    },
+    {
+      "name": "typed nurse message shown",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "avatar play pressed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "patient reply reaches nurse transcript",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "live region announces patient reply",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "talk teach-back confirm shown",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "all talk buttons >= 48px tall",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "normal text contrast >= 7:1",
+      "pass": true,
+      "detail": "14.64"
+    },
+    {
+      "name": "high contrast aria-pressed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "high contrast ratio >= 15:1",
+      "pass": true,
+      "detail": "21.00"
+    },
+    {
+      "name": "live region announces high contrast",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "text size reaches 200 percent",
+      "pass": true,
+      "detail": "18px -> 36px"
+    },
+    {
+      "name": "heading scales with text size",
+      "pass": true,
+      "detail": "36.0 -> 72.0"
+    },
+    {
+      "name": "reset returns to welcome",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "reset restores font size",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "reset turns high contrast off",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "reset clears progress",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "keyboard focus shows 3px outline on every element stop",
+      "pass": true,
+      "detail": "outlined=11/11 stops=['tabCheckin', 'useAsl', 'useType', 'BODY', 'A', 'contrastToggle', 'fontDown', 'fontUp', 'resetBtn', 'tabCheckin', 'useAsl', 'useType']"
+    },
+    {
+      "name": "typing mode hides camera",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "typing mode enables confirm",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "can switch back to signing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "live mode badge",
+      "pass": true,
+      "detail": "LIVE: Sign-Speak IRIS 5"
+    },
+    {
+      "name": "live failure shows readable message",
+      "pass": true,
+      "detail": "Live session problem: Demo passcode is required for live mode. Open this page with the passcode link.\n\nContinue in demo "
+    },
+    {
+      "name": "live failure offers demo fallback",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "fallback returns to demo mode",
+      "pass": true,
+      "detail": "DEMO MODE: simulated IRIS 5"
+    },
+    {
+      "name": "fallback hides error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tabs use role=tab",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "question section labelled",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "answer input has label",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "transcript aria-live polite",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "back returns to welcome",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "reduced motion stops scan animation",
+      "pass": true,
+      "detail": "none"
+    },
+    {
+      "name": "reduced motion stops meter bars",
+      "pass": true,
+      "detail": "none"
+    },
+    {
+      "name": "mobile welcome no horizontal overflow",
+      "pass": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "mobile Use ASL target >= 48px",
+      "pass": true,
+      "detail": "135px"
+    },
+    {
+      "name": "mobile question no horizontal overflow",
+      "pass": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "mobile sign button visible and >= 48px",
+      "pass": true,
+      "detail": "{'x': 43.296875, 'y': 706.25, 'width': 303.40625, 'height': 60}"
+    },
+    {
+      "name": "mobile camera stays inside its card",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile pain screen no horizontal overflow",
+      "pass": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "no console or page errors",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

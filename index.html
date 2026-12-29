@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SignFirst ER - ASL-first emergency check-in with Sign-Speak IRIS 5</title>
+  <meta name="description" content="ASL-first emergency room check-in and bedside board powered by the Sign-Speak IRIS 5 API. Demo runs with simulated transcripts and no API keys.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="40" height="40" role="img" aria-label="SignFirst ER hand logo">
+          <rect x="2" y="2" width="44" height="44" rx="12" fill="currentColor" class="logo-bg"></rect>
+          <path d="M17 34V22.5c0-1.4 1.1-2.5 2.5-2.5S22 21.1 22 22.5V17c0-1.4 1.1-2.5 2.5-2.5S27 15.6 27 17v5.5c0-1.4 1.1-2.5 2.5-2.5S32 21.1 32 22.5V25c0-1.1.9-2 2-2s2 .9 2 2v6c0 4.4-3.6 8-8 8h-3.5c-2.3 0-4.5-1-6-2.8L13 29.5c-.9-1.2-.6-2.9.6-3.8 1-.8 2.5-.6 3.4.3l1.5 1.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </span>
+      <span class="brand-text">SignFirst <strong>ER</strong></span>
+    </div>
+
+    <p id="modeBadge" class="mode-badge">DEMO MODE: simulated IRIS 5</p>
+
+    <div class="settings" role="group" aria-label="Display settings">
+      <button type="button" id="contrastToggle" class="btn small" aria-pressed="false">High contrast</button>
+      <button type="button" id="fontDown" class="btn small" aria-label="Decrease text size">A-</button>
+      <button type="button" id="fontUp" class="btn small" aria-label="Increase text size">A+</button>
+      <button type="button" id="resetBtn" class="btn small">Reset</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="SignFirst ER sections">
+    <button type="button" role="tab" id="tabCheckin" aria-controls="panelCheckin" aria-selected="true" tabindex="0">1. Check-in</button>
+    <button type="button" role="tab" id="tabTalk" aria-controls="panelTalk" aria-selected="false" tabindex="-1">2. Two-way talk</button>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <!-- ============================== CHECK-IN ============================== -->
+    <section id="panelCheckin" role="tabpanel" aria-labelledby="tabCheckin">
+      <div class="progress-wrap">
+        <p class="progress-label" id="progressLabel">Step 0 of 6</p>
+        <div class="progressbar" id="progressbar" role="progressbar" aria-label="Check-in progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0">
+          <span id="progressFill"></span>
+        </div>
+      </div>
+      <div id="screen"></div>
+    </section>
+
+    <!-- ============================== TWO-WAY TALK ============================== -->
+    <section id="panelTalk" role="tabpanel" aria-labelledby="tabTalk" hidden>
+      <div class="talk-grid">
+        <section class="card" aria-labelledby="nurseHeading">
+          <p class="eyebrow">Nurse station (simulated)</p>
+          <h2 id="nurseHeading">Say something to the patient</h2>
+
+          <div class="chip-row" role="group" aria-label="Common phrases">
+            <button type="button" class="chip phrase-chip">Where does it hurt?</button>
+            <button type="button" class="chip phrase-chip">We will check your blood pressure now.</button>
+            <button type="button" class="chip phrase-chip">Do you have any allergies?</button>
+            <button type="button" class="chip phrase-chip">An ASL interpreter is on the way.</button>
+          </div>
+
+          <label for="nurseInput">Or type your own message</label>
+          <div class="inline-form">
+            <input id="nurseInput" type="text" maxlength="160" placeholder="Type a short message">
+            <button type="button" id="showToPatient" class="btn primary">Show to patient</button>
+          </div>
+
+          <div class="nurse-view">
+            <h3>Patient said</h3>
+            <p id="nurseTranscript" class="transcript" aria-live="polite">Nothing yet.</p>
+            <div class="row">
+              <button type="button" id="tbTalkYes" class="btn small">Patient: that's right</button>
+              <button type="button" id="tbTalkAgain" class="btn small">Sign again</button>
+            </div>
+            <p id="talkConfirm" class="confirm-line" hidden>Confirmed by patient.</p>
+          </div>
+        </section>
+
+        <section class="card patient-card" aria-labelledby="patientHeading">
+          <p class="eyebrow">Patient view</p>
+          <h2 id="patientHeading">Message from your nurse</h2>
+          <p id="patientView" class="patient-message" aria-live="polite">A message from your nurse will appear here in large text.</p>
+
+          <div class="avatar-wrap">
+            <div id="avatarStage" class="avatar-stage" aria-hidden="true">
+              <svg viewBox="0 0 120 120" width="132" height="132">
+                <circle cx="60" cy="30" r="16" class="av-head"></circle>
+                <path d="M28 112c0-24 14-38 32-38s32 14 32 38" class="av-body"></path>
+                <g class="av-hand av-hand-left">
+                  <circle cx="26" cy="66" r="12"></circle>
+                </g>
+                <g class="av-hand av-hand-right">
+                  <circle cx="94" cy="66" r="12"></circle>
+                </g>
+              </svg>
+              <span class="avatar-caption">Simulated signing avatar</span>
+            </div>
+            <button type="button" id="avatarPlay" class="btn ghost" aria-pressed="false">Play signing avatar</button>
+          </div>
+
+          <div class="answer">
+            <h3>Reply to the nurse</h3>
+            <button type="button" id="replyBtn" class="btn primary big">Start signing</button>
+            <p id="replyStatus" class="hint" role="status" aria-live="polite">Press start, sign your answer, then press stop.</p>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><strong>SignFirst ER</strong> is a communication aid, not a medical device and not a diagnosis tool. It supports ASL (American Sign Language) and English only. In an emergency, the judgment of emergency staff comes first.</p>
+    <p id="footerMode">Simulated mode: no video leaves this browser and no API key is used.</p>
+  </footer>
+
+  <div id="liveStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

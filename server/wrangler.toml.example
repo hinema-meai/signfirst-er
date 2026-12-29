@@ -1,0 +1,23 @@
+# SignFirst ER - Cloudflare Worker configuration (example)
+# Copy this file to wrangler.toml, fill in the real KV namespace id, then:
+#   wrangler kv namespace create BUDGET
+#   wrangler secret put SIGNSPEAK_API_KEY
+#   wrangler secret put DEMO_PASSCODE
+#   wrangler deploy
+
+name = "signfirst-er-api"
+main = "client-secret-function.js"
+compatibility_date = "2026-12-01"
+
+kv_namespaces = [
+  { binding = "BUDGET", id = "<your kv namespace id>" }
+]
+
+[vars]
+MAX_MINUTES = "150"
+RATE_LIMIT = "6"
+MIN_INTERVAL_SEC = "4"
+# 2026-12-31 15:00 UTC = 2027-01-01 00:00 KST. The public demo opens on Jan 1 KST.
+JUDGING_START = "2026-12-31T15:00:00Z"
+ALLOWED_ORIGIN = "https://hinema-meai.github.io"
+# DEMO_OPEN = "true"   # only while you test
