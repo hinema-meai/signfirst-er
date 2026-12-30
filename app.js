@@ -125,6 +125,7 @@
     this.admitted = false;
     this.admitWaiter = null;
     this.lastError = null;
+    this.reportedSeconds = 0;
   }
 
   function newEventId() {
@@ -304,7 +305,33 @@
       var p = this.pending;
       this.pending = null;
       p.resolve({ text: String(text), confidence: confidenceLabel(msg.confidence) });
+      return;
     }
+    // The server reports billed input seconds after each utterance (usage.update).
+    // Send the increase to our serverless function so its minute budget stays accurate.
+    if (type === 'usage.update') {
+      var secs = msg.usage && typeof msg.usage.input_seconds === 'number' ? msg.usage.input_seconds : null;
+      if (secs !== null && secs > this.reportedSeconds) {
+        var deltaMin = (secs - this.reportedSeconds) / 60;
+        this.reportedSeconds = secs;
+        this._reportUsage(deltaMin);
+      }
+    }
+  };
+
+  LiveEngine.prototype._reportUsage = function (minutes) {
+    var passcode = window.sessionStorage.getItem('sf_passcode') || params.get('pass') || '';
+    var endpoint = String(this.cfg.clientSecretEndpoint || '');
+    var reportUrl = endpoint.replace(/\/client-secret$/, '/session-report');
+    if (!passcode || reportUrl === endpoint) { return; }
+    try {
+      fetch(reportUrl, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-demo-passcode': passcode },
+        body: JSON.stringify({ minutes: minutes }),
+        keepalive: true
+      }).catch(function () { /* budget report is best effort */ });
+    } catch (e) { /* ignore */ }
   };
 
   LiveEngine.prototype._fail = function (err) {
@@ -325,6 +352,7 @@
     if (this.stream) { this.stream.getTracks().forEach(function (t) { t.stop(); }); }
     this.pc = null; this.dc = null; this.stream = null;
     this.admitted = false;
+    this.reportedSeconds = 0;
     if (this.admitWaiter) { var w = this.admitWaiter; this.admitWaiter = null; w.reject(new Error('Live session closed.')); }
     if (this.pending) { var p = this.pending; this.pending = null; p.reject(new Error('Live session closed.')); }
     return Promise.resolve();

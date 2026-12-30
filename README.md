@@ -4,6 +4,7 @@ ASL-first emergency room check-in and bedside communication board, built for **T
 It uses the Sign-Speak IRIS 5 API: real-time signing recognition over WebRTC, post-production translation, and signing avatar videos.
 
 - **Live demo (simulated IRIS 5, no key needed):** https://hinema-meai.github.io/signfirst-er/
+- **Live demo with the real Sign-Speak IRIS 5 API (passcode link, shared with judges):** `https://hinema-meai.github.io/signfirst-er/?mode=live&pass=<DEMO_PASSCODE>&endpoint=https://signfirst-er-api.somunmate.workers.dev/api/client-secret`
 - **Repository:** https://github.com/hinema-meai/signfirst-er
 - Project name: **SignFirst ER**
 - One-line pitch: ASL-first emergency check-in and bedside board. Patients sign, IRIS 5 turns it into English in real time, and the nurse gets a ready-to-read SBAR handoff summary.
@@ -115,6 +116,8 @@ With the Worker at `https://signfirst-er-api.<subdomain>.workers.dev`, the judgi
 https://hinema-meai.github.io/signfirst-er/?mode=live&pass=<DEMO_PASSCODE>&endpoint=https://signfirst-er-api.<subdomain>.workers.dev/api/client-secret
 ```
 
+Deployed for The IRIS 5 Hackathon (2026-12-30): **https://signfirst-er-api.somunmate.workers.dev** (KV `signfirst-er-BUDGET`, secrets `SIGNSPEAK_API_KEY` and `DEMO_PASSCODE`, `DEMO_OPEN=true` for the hackathon, `ALLOWED_ORIGIN=https://hinema-meai.github.io`).
+
 A Vercel variant keeps the same handlers and swaps `env.BUDGET.get/put` for Vercel KV (`@vercel/kv`) and exports `fetch` as an Edge Function from a catch-all route. Nothing else changes.
 
 ### 3.3 Endpoints and limits enforced by the function
@@ -122,7 +125,7 @@ A Vercel variant keeps the same handlers and swaps `env.BUDGET.get/put` for Verc
 | Endpoint | Method | Behavior |
 |---|---|---|
 | `/api/client-secret` | POST | Checks passcode (timing safe), judging window, monthly minute budget, per-IP rate limit (6 per 10 minutes) and 4 second minimum interval. Mints one client secret upstream and returns `{client_secret, expires_at, ice_servers, model, used_minutes, max_minutes}` |
-| `/api/session-report` | POST | Body `{minutes}`. Rounds up to the next half minute, adds it to the monthly KV counter, returns remaining minutes |
+| `/api/session-report` | POST | Body `{minutes}`. The browser reports the increase of the `usage.update` input seconds after each utterance. Rounds up to the next half minute, adds it to the monthly KV counter, returns remaining minutes |
 | `/api/usage` | GET | Returns `{used_minutes, max_minutes, remaining_minutes, window_open}` for a daily check |
 
 ### 3.4 Credit guard numbers

@@ -26,9 +26,10 @@ Fill in the `<...>` values before submitting.
 > SignFirst ER is a new project built during the Submission Period (December 16 to 31, 2026). All of its code is new. It reuses no earlier contest prototype. The only external components are the Sign-Speak API and open web standards (WebRTC, the Web Accessibility guidelines).
 
 **Working prototype** (live link, test build or install steps):
-> Live link: https://hinema-meai.github.io/signfirst-er/?mode=live&pass=<DEMO_PASSCODE>&endpoint=<WORKER_URL>/api/client-secret
+> Live link (passcode shared with judges only): https://hinema-meai.github.io/signfirst-er/?mode=live&pass=<DEMO_PASSCODE>&endpoint=https://signfirst-er-api.somunmate.workers.dev/api/client-secret
 > (simulated demo without a key: https://hinema-meai.github.io/signfirst-er/ )
 > Open in Chrome or Edge, press "Use ASL", then "Start signing" and "Stop signing" to see a transcribed answer. A simulated mode runs when the real-time quota is reached.
+> The passcode is shared with the judges only and is not stored in this public repository.
 
 **Demo video** (YouTube or Vimeo URL, 3 minutes or less):
 > <YOUTUBE_OR_VIMEO_URL>
