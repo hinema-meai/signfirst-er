@@ -63,18 +63,17 @@ from the same origin as the page, `endpoint` can be omitted and defaults to `/ap
 
 Then `LiveEngine` in `app.js`:
 
-1. `POST /api/client-secret` to the deployed serverless function with header `x-demo-passcode`. The function calls `POST https://api.sign-speak.com/v1/realtime/client_secrets` with the secret key and returns one short-lived `s8k_cs_...` client secret. The secret key never reaches the browser.
-2. Opens the camera, creates an `RTCPeerConnection`, adds the video track, creates the data channel `sign-speak-events`.
-3. Builds an SDP offer and posts it to `POST https://api.sign-speak.com/v1/realtime/calls` with the client secret.
-4. Sends `slr.start` when the patient presses **Start signing** and `slr.stop` when they press **Stop signing**; resolves on the `slr.transcript.done` event. It waits for `session.admitted` (waiting room) internally.
-5. Model `iris.5.glance`, language `ase`, modalities `["slr"]` (per the docs: the default realtime model, good balance of speed and accuracy).
+1. `POST /api/client-secret` to the deployed serverless function with header `x-demo-passcode`. The function calls `POST https://api.sign-speak.com/v1/realtime/client_secrets` with the secret key (`{"session":{"modalities":["slr"],"slr":{"model":"iris.5.glance"}}}`) and returns one short-lived `s8k_cs_...` client secret plus the `ice_servers` list. The secret key never reaches the browser.
+2. Opens the camera, creates an `RTCPeerConnection` with the returned `ice_servers`, adds an audio transceiver first and then the video track (Sign-Speak reads the first media section as audio and the second as video), and creates the data channel `sign-speak-events`.
+3. Builds an SDP offer (waiting for ICE gathering), posts it to `POST https://api.sign-speak.com/v1/realtime/calls` with `Authorization: Bearer <client secret>` and `content-type: application/sdp` (expects `201` plus the answer SDP).
+4. Waits for `session.admitted` (waiting room), sends `{event_id, type:"slr.start"}` when the patient presses **Start signing** and `{event_id, type:"slr.stop"}` when they press **Stop signing**; resolves on `slr.transcript.done` (`text`, `confidence`).
+5. Model `iris.5.glance`, modalities `["slr"]` (per the docs: the default realtime model, good balance of speed and accuracy). `confidence` is a relative score; the app shows it as high (>= 0.6), medium (>= 0.35) or low.
 
 If anything fails (no passcode, quota reached, camera denied, network), the page shows a short message with a **Continue in demo mode** button that swaps back to `MockEngine` and keeps the check-in usable.
 
-**Still to confirm with one real 30-second session** (the live path is written from the docs read on 2026-12-24 and has not yet been run against the real API):
-- The exact JSON body accepted by `POST /realtime/client_secrets` (currently `{model, language, modalities}`).
-- The exact header and body for `POST /realtime/calls` (currently `Authorization: Bearer <client secret>` with `content-type: application/sdp`).
-- The transcript event payload field names (currently `type`, `text`, `confidence`).
+**Still to confirm with one real 30-second session** (the request shapes follow docs.sign-speak.com/guides/realtime as read on 2026-12-30; the live path has not yet been run against the real API because the API key has not been issued):
+- That the response carries `ice_servers` for this account and the call reaches `session.admitted`.
+- The typical `confidence` values returned for short ASL utterances (to calibrate the high/medium/low thresholds).
 - Whether waiting room time is billed.
 
 ### 3.2 Deploying the serverless function (Cloudflare Workers)
@@ -122,7 +121,7 @@ A Vercel variant keeps the same handlers and swaps `env.BUDGET.get/put` for Verc
 
 | Endpoint | Method | Behavior |
 |---|---|---|
-| `/api/client-secret` | POST | Checks passcode (timing safe), judging window, monthly minute budget, per-IP rate limit (6 per 10 minutes) and 4 second minimum interval. Mints one client secret upstream and returns `{client_secret, model, language, expires_in, used_minutes, max_minutes}` |
+| `/api/client-secret` | POST | Checks passcode (timing safe), judging window, monthly minute budget, per-IP rate limit (6 per 10 minutes) and 4 second minimum interval. Mints one client secret upstream and returns `{client_secret, expires_at, ice_servers, model, used_minutes, max_minutes}` |
 | `/api/session-report` | POST | Body `{minutes}`. Rounds up to the next half minute, adds it to the monthly KV counter, returns remaining minutes |
 | `/api/usage` | GET | Returns `{used_minutes, max_minutes, remaining_minutes, window_open}` for a daily check |
 

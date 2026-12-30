@@ -105,9 +105,10 @@ async function handleClientSecret(request, env, cors) {
       authorization: "Bearer " + env.SIGNSPEAK_API_KEY,
     },
     body: JSON.stringify({
-      model: env.IRIS_MODEL || "iris.5.glance",
-      language: "ase",
-      modalities: ["slr"],
+      session: {
+        modalities: ["slr"],
+        slr: { model: env.IRIS_MODEL || "iris.5.glance" },
+      },
     }),
   });
 
@@ -117,8 +118,9 @@ async function handleClientSecret(request, env, cors) {
   }
 
   const body = await upstream.json();
+  const cs = body.client_secret;
   const secret =
-    body.client_secret ||
+    (typeof cs === "string" ? cs : cs && cs.value) ||
     body.value ||
     body.secret ||
     (body.data && (body.data.client_secret || body.data.value)) ||
@@ -131,9 +133,9 @@ async function handleClientSecret(request, env, cors) {
   return json(
     {
       client_secret: secret,
-      model: body.model || env.IRIS_MODEL || "iris.5.glance",
-      language: "ase",
-      expires_in: body.expires_in || null,
+      expires_at: (cs && cs.expires_at) || body.expires_at || null,
+      ice_servers: body.ice_servers || [],
+      model: (body.session && body.session.slr && body.session.slr.model) || env.IRIS_MODEL || "iris.5.glance",
       used_minutes: used,
       max_minutes: maxMinutes,
     },

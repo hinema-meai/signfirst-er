@@ -104,9 +104,15 @@
   MockEngine.prototype.close = function () { return Promise.resolve(); };
 
   // Live mode plumbing for the Sign-Speak IRIS 5 realtime API.
-  // Field names follow docs.sign-speak.com/guides/realtime as read on 2026-12-24.
-  // Confirm both the request body of POST /realtime/calls and the transcript event
-  // field names with one real session (2026-12-25) before publishing the live link.
+  // Follows docs.sign-speak.com/guides/realtime (checked 2026-12-30):
+  //   1. Our serverless function mints a client secret:
+  //      POST /v1/realtime/client_secrets {"session":{"modalities":["slr"],"slr":{"model":"iris.5.glance"}}}
+  //      -> {client_secret:{value:"s8k_cs_..."}, ice_servers:[...], ...}
+  //   2. Browser builds an offer (audio section first, then video) and posts it to
+  //      POST /v1/realtime/calls (Authorization: Bearer s8k_cs_..., application/sdp) -> 201 + answer SDP.
+  //   3. Data channel "sign-speak-events": wait for session.admitted, then send
+  //      {event_id, type:"slr.start"} / {event_id, type:"slr.stop"}; the final text
+  //      arrives as slr.transcript.done {text, confidence}.
   function LiveEngine(cfg) {
     this.kind = 'live';
     this.cfg = cfg;
@@ -116,6 +122,22 @@
     this.pending = null;
     this.sessionTimer = null;
     this.sessionStart = 0;
+    this.admitted = false;
+    this.admitWaiter = null;
+    this.lastError = null;
+  }
+
+  function newEventId() {
+    if (window.crypto && window.crypto.randomUUID) { return window.crypto.randomUUID(); }
+    return 'evt_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  }
+
+  function confidenceLabel(score) {
+    if (typeof score === 'string') { return score; }
+    if (typeof score !== 'number' || isNaN(score)) { return 'high'; }
+    if (score >= 0.6) { return 'high'; }
+    if (score >= 0.35) { return 'medium'; }
+    return 'low';
   }
 
   LiveEngine.prototype.connect = function () {
@@ -133,7 +155,7 @@
       return fetch(self.cfg.clientSecretEndpoint, {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-demo-passcode': passcode },
-        body: JSON.stringify({ model: self.cfg.model, language: self.cfg.language, modalities: ['slr'] })
+        body: JSON.stringify({ purpose: 'signfirst-er' })
       });
     }).then(function (res) {
       if (!res.ok) {
@@ -144,20 +166,24 @@
       return res.json();
     }).then(function (body) {
       var secret = body.client_secret || body.value || body.secret;
+      if (secret && typeof secret === 'object') { secret = secret.value; }
       if (!secret || String(secret).indexOf('s8k_cs_') !== 0) {
         throw new Error('Unexpected client secret response.');
       }
-      return self._openPeer(secret);
+      return self._openPeer(secret, body.ice_servers || []);
     }).catch(function (err) {
       return self.close().then(function () { throw err; });
     });
   };
 
-  LiveEngine.prototype._openPeer = function (clientSecret) {
+  LiveEngine.prototype._openPeer = function (clientSecret, iceServers) {
     var self = this;
-    var pc = new RTCPeerConnection();
+    var pc = new RTCPeerConnection({ iceServers: iceServers || [] });
     this.pc = pc;
-    this.stream.getTracks().forEach(function (t) { pc.addTrack(t, self.stream); });
+    this.admitted = false;
+    // Sign-Speak reads the first media section as audio and the second as video.
+    pc.addTransceiver('audio', { direction: 'sendrecv' });
+    this.stream.getVideoTracks().forEach(function (t) { pc.addTrack(t, self.stream); });
     this.dc = pc.createDataChannel('sign-speak-events');
     this.dc.onmessage = function (ev) { self._handle(ev); };
     pc.addEventListener('connectionstatechange', function () {
@@ -166,15 +192,26 @@
       }
     });
     return pc.createOffer().then(function (offer) {
-      return pc.setLocalDescription(offer).then(function () { return offer; });
-    }).then(function (offer) {
+      return pc.setLocalDescription(offer);
+    }).then(function () {
+      // Wait for ICE gathering so the offer carries our candidates (no trickle).
+      return new Promise(function (resolve) {
+        if (pc.iceGatheringState === 'complete') { resolve(); return; }
+        var done = false;
+        var fin = function () { if (!done) { done = true; resolve(); } };
+        pc.addEventListener('icegatheringstatechange', function () {
+          if (pc.iceGatheringState === 'complete') { fin(); }
+        });
+        setTimeout(fin, 3000);
+      });
+    }).then(function () {
       return fetch(self.cfg.apiBase + '/realtime/calls', {
         method: 'POST',
         headers: { 'content-type': 'application/sdp', authorization: 'Bearer ' + clientSecret },
-        body: offer.sdp
+        body: pc.localDescription.sdp
       });
     }).then(function (ans) {
-      if (!ans.ok) { throw new Error('Realtime call failed (' + ans.status + ').'); }
+      if (ans.status !== 201) { throw new Error('Realtime call failed (' + ans.status + ').'); }
       return ans.text();
     }).then(function (sdp) {
       return pc.setRemoteDescription({ type: 'answer', sdp: sdp });
@@ -197,11 +234,35 @@
     });
   };
 
+  LiveEngine.prototype._waitAdmitted = function () {
+    var self = this;
+    if (this.admitted) { return Promise.resolve(); }
+    return new Promise(function (resolve, reject) {
+      var timer = setTimeout(function () {
+        self.admitWaiter = null;
+        reject(new Error('The live session is still in the waiting room.'));
+      }, 30000);
+      self.admitWaiter = {
+        resolve: function () { clearTimeout(timer); resolve(); },
+        reject: function (e) { clearTimeout(timer); reject(e); }
+      };
+    });
+  };
+
+  LiveEngine.prototype._send = function (evt) {
+    var msg = { event_id: newEventId() };
+    for (var k in evt) { if (Object.prototype.hasOwnProperty.call(evt, k)) { msg[k] = evt[k]; } }
+    this.dc.send(JSON.stringify(msg));
+  };
+
   LiveEngine.prototype.begin = function () {
     var self = this;
     this.pending = null;
+    this.lastError = null;
     return this.connect().then(function () {
-      self.dc.send(JSON.stringify({ type: 'slr.start' }));
+      return self._waitAdmitted();
+    }).then(function () {
+      self._send({ type: 'slr.start' });
     });
   };
 
@@ -219,7 +280,7 @@
         resolve: function (v) { clearTimeout(timer); resolve(v); },
         reject: function (e) { clearTimeout(timer); reject(e); }
       };
-      self.dc.send(JSON.stringify({ type: 'slr.stop' }));
+      self._send({ type: 'slr.stop' });
     });
   };
 
@@ -227,23 +288,33 @@
     var msg;
     try { msg = JSON.parse(ev.data); } catch (e) { return; }
     var type = msg.type || msg.event || '';
-    if (type === 'session.admitted') { return; }
+    if (type === 'session.admitted') {
+      this.admitted = true;
+      if (this.admitWaiter) { var w = this.admitWaiter; this.admitWaiter = null; w.resolve(); }
+      return;
+    }
+    if (type === 'error') {
+      var m = (msg.error && (msg.error.message || msg.error.code)) || msg.message || 'Live session error.';
+      this.lastError = new Error(String(m));
+      this._fail(this.lastError);
+      return;
+    }
     if (type === 'slr.transcript.done' && this.pending) {
       var text = msg.text || (msg.transcript && (msg.transcript.text || msg.transcript)) || (msg.data && msg.data.text) || '';
-      var conf = msg.confidence || 'high';
       var p = this.pending;
       this.pending = null;
-      p.resolve({ text: String(text), confidence: conf });
+      p.resolve({ text: String(text), confidence: confidenceLabel(msg.confidence) });
     }
   };
 
   LiveEngine.prototype._fail = function (err) {
     if (this.pending) { var p = this.pending; this.pending = null; p.reject(err); }
+    if (this.admitWaiter) { var w = this.admitWaiter; this.admitWaiter = null; w.reject(err); }
   };
 
   LiveEngine.prototype._autoStop = function () {
     if (this.dc && this.dc.readyState === 'open') {
-      try { this.dc.send(JSON.stringify({ type: 'slr.stop' })); } catch (e) { /* ignore */ }
+      try { this._send({ type: 'slr.stop' }); } catch (e) { /* ignore */ }
     }
   };
 
@@ -253,6 +324,9 @@
     try { if (this.pc) { this.pc.close(); } } catch (e) { /* ignore */ }
     if (this.stream) { this.stream.getTracks().forEach(function (t) { t.stop(); }); }
     this.pc = null; this.dc = null; this.stream = null;
+    this.admitted = false;
+    if (this.admitWaiter) { var w = this.admitWaiter; this.admitWaiter = null; w.reject(new Error('Live session closed.')); }
+    if (this.pending) { var p = this.pending; this.pending = null; p.reject(new Error('Live session closed.')); }
     return Promise.resolve();
   };
 
